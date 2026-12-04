@@ -3320,6 +3320,18 @@ $(document).ready(function() {
         }
 
         this.addUnitTest = function(test) {
+            // Use the answer from the last marking run, not an edited-but-unsubmitted answer.
+            var lastRun = test.last_run();
+            var runtimePart = test.runtime_part();
+            if(!test.name() && !test.answerDirty() && lastRun && !lastRun.error && runtimePart && runtimePart.type!='extension' && typeof lastRun.credit == 'number') {
+                var answer = runtimePart.rawStudentAnswerAsJME();
+                if(answer) {
+                    var answerExpression = Numbas.jme.display.treeToJME({tok: answer}, {bareExpression: false});
+                    if(answerExpression) {
+                        test.name(answerExpression+' is marked '+(lastRun.credit===1 ? 'correct' : 'incorrect'));
+                    }
+                }
+            }
             test.editing(false);
             test.last_variables = null;
             p.unit_tests.push(test);
